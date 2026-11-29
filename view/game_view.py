@@ -2,8 +2,9 @@ import pygame
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
-    GameState
+    COLOR_HUD_MISSING, GameState
 )
+from model.block import FinishLineBlock
 from model.game_model import GameModel
 
 
@@ -63,10 +64,21 @@ class GameView:
 
     def _draw_block(self, block, x: int, y: int) -> None:
         """Dessine un bloc : un carré de couleur avec sa lettre."""
+        if isinstance(block, FinishLineBlock):
+            self._draw_finish_line(x, y)
+            return
         rect = pygame.Rect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8)
         pygame.draw.rect(self.screen, block.color, rect, border_radius=6)
         text = self.font.render(block.label, True, COLOR_TEXT)
         self.screen.blit(text, text.get_rect(center=rect.center))
+
+    def _draw_finish_line(self, x: int, y: int) -> None:
+        """Dessine la ligne d'arrivée en damier noir et blanc."""
+        size = TILE_SIZE // 4
+        for i in range(4):
+            for j in range(4):
+                color = (240, 240, 240) if (i + j) % 2 == 0 else (20, 20, 20)
+                pygame.draw.rect(self.screen, color, (x + i * size, y + j * size, size, size))
 
             
     def _draw_hud(self, model: GameModel) -> None:
@@ -75,7 +87,7 @@ class GameView:
             return
 
         laps_req = model.circuit.laps_required
-        total_cp = model.circuit.checkpoint_count()
+        checkpoints = model.circuit.get_checkpoint_indexes()
 
         for car in model.cars:
             panel_w, panel_h = 310, 42
@@ -85,18 +97,24 @@ class GameView:
             pygame.draw.rect(self.screen, car.color, panel_rect, 2, border_radius=8)
 
             current_lap = min(car.laps + 1, laps_req)
-            info = (
-                f"J{car.player_id}  |  Tour {current_lap}/{laps_req}  |  "
-                f"CP {len(car.checkpoints_passed)}/{total_cp}"
-            )
-            info_surf = self.hud_font.render(info, True, COLOR_TEXT)
-            self.screen.blit(info_surf, (x + 12, panel_rect.centery - info_surf.get_height() // 2))
+            info = f"J{car.player_id}  |  Tour {current_lap}/{laps_req}  |  "
+            text_x = self._draw_hud_text(info, x + 12, panel_rect.centery, COLOR_TEXT)
+            # checkpoints passés en couleur du joueur, ceux qui manquent en gris
+            for index in checkpoints:
+                color = car.color if index in car.checkpoints_passed else COLOR_HUD_MISSING
+                text_x = self._draw_hud_text(f"C{index} ", text_x, panel_rect.centery, color)
 
             if car.is_drifting:
                 badge = pygame.Rect(x + panel_w - 66, 18, 56, 26)
                 pygame.draw.rect(self.screen, COLOR_ACCENT, badge, border_radius=5)
                 drift_surf = self.hud_font.render("DRIFT", True, (20, 20, 30))
                 self.screen.blit(drift_surf, drift_surf.get_rect(center=badge.center))
+
+    def _draw_hud_text(self, text: str, x: int, center_y: int, color: tuple[int, int, int]) -> int:
+        """Écrit un texte dans le HUD et renvoie la position x juste après."""
+        surf = self.hud_font.render(text, True, color)
+        self.screen.blit(surf, (x, center_y - surf.get_height() // 2))
+        return x + surf.get_width()
 
     def _draw_winner(self, model: GameModel) -> None:
         """Affiche l'écran de fin de course avec le joueur gagnant."""
