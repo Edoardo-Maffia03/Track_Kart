@@ -1,4 +1,4 @@
-from model.block import StartBlock
+from model.block import StartBlock, CheckpointBlock
 from model.road_tile import RoadTile
 from model.grass_tile import GrassTile
 from model.ice_tile import IceTile
@@ -33,6 +33,16 @@ class Circuit:
                 if isinstance(tile.block, StartBlock) and tile.block.player_id == player_id:
                     return tile.block
         return None
+
+    def checkpoint_count(self) -> int:
+        """Renvoie le nombre de checkpoints distincts présents sur le circuit."""
+        indices = {
+            tile.block.index
+            for row in self.grid
+            for tile in row
+            if isinstance(tile.block, CheckpointBlock)
+        }
+        return len(indices)
 
     def pixel_width(self) -> int:
         return self.cols * TILE_SIZE

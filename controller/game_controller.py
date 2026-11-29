@@ -40,6 +40,8 @@ class GameController:
 
         if state == GameState.MENU:
             self.handle_menu_key(key)
+        elif state == GameState.RACING:
+            self.handle_racing_key(key)
 
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
@@ -48,8 +50,15 @@ class GameController:
         elif key == pygame.K_ESCAPE:
             self.quit()
 
+    def handle_racing_key(self, key: int) -> None:
+        """Permet de revenir au menu pendant la course ou de relancer en fin de partie."""
+        if key == pygame.K_ESCAPE:
+            self.model.state = GameState.MENU
+        elif key == pygame.K_RETURN and self.model.winner is not None:
+            self.model.load_circuit()
+
     def update(self) -> None:
-        if self.model.state != GameState.RACING:
+        if self.model.state != GameState.RACING or self.model.winner is not None:
             return
 
         for car in self.model.cars:
