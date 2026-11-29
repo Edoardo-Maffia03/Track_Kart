@@ -44,6 +44,15 @@ class Circuit:
         }
         return len(indices)
 
+    def get_checkpoint_indexes(self) -> list[int]:
+        """Numéros des checkpoints du circuit, triés (ex : [1, 2, 3])."""
+        indexes = set()
+        for row in self.grid:
+            for tile in row:
+                if isinstance(tile.block, CheckpointBlock):
+                    indexes.add(tile.block.index)
+        return sorted(indexes)
+
     def pixel_width(self) -> int:
         return self.cols * TILE_SIZE
 
