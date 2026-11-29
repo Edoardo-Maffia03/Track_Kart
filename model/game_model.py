@@ -65,7 +65,9 @@ class GameModel:
             start = self.circuit.get_start_block(player_id)
             if start is None:
                 continue
-            self.cars.append(Car(start.col, start.row, player_id=player_id, color=color))
+            car = Car(start.col, start.row, player_id=player_id, color=color)
+            car.current_tile = self.circuit.get_tile(start.col, start.row)
+            self.cars.append(car)
 
     def update(self) -> None:
         if self.state != GameState.RACING or self.circuit is None:
@@ -77,10 +79,14 @@ class GameModel:
                 self.winner = car
 
     def check_tile(self, car: Car) -> None:
-        """Active le bloc de la case seulement quand la voiture vient d'y entrer."""
+        """Gère le vide (case de vide ou sortie de carte) et active les blocs à l'entrée."""
         tile = self.circuit.get_tile_at_pixel(car.x, car.y)
+        if tile is None or isinstance(tile, VoidTile):
+            car.respawn()
+            car.current_tile = self.circuit.get_tile_at_pixel(car.x, car.y)
+            return
         if tile is car.current_tile:
             return
         car.current_tile = tile
-        if tile is not None and tile.block is not None:
+        if tile.block is not None:
             tile.block.on_car_enter(car)

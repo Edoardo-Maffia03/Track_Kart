@@ -24,6 +24,27 @@ DEFAULT_GRIP_ALIGN = 0.25       # réalignement rapide hors dérapage
 DEFAULT_DRIFT_ALIGN = 0.06      # réalignement lent en dérapage (glisse visible)
 DEFAULT_DRIFT_FRICTION = 0.025  # frottement supplémentaire en dérapage
 
+# Paramètres physiques propres à chaque terrain
+ROAD_TRACTION = 1.0
+ROAD_DRIFT_THRESHOLD = 32.0
+ROAD_DRIFT_FRICTION = 0.030
+ROAD_DRIFT_ALIGN = 0.06
+
+GRASS_TRACTION = 0.65
+GRASS_DRIFT_THRESHOLD = 18.0
+GRASS_DRIFT_FRICTION = 0.024
+GRASS_DRIFT_ALIGN = 0.055
+
+DIRT_TRACTION = 0.60
+DIRT_DRIFT_THRESHOLD = 11.0
+DIRT_DRIFT_FRICTION = 0.014
+DIRT_DRIFT_ALIGN = 0.045
+
+ICE_TRACTION = 0.30
+ICE_DRIFT_THRESHOLD = 3.0
+ICE_DRIFT_FRICTION = 0.001
+ICE_DRIFT_ALIGN = 0.018
+
 # Blocs
 BOOST_SPEED = 3.0  # vitesse ajoutée par un boost
 DEFAULT_LAPS = 3   # nombre de tours pour gagner

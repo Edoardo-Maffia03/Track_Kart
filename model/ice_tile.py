@@ -1,5 +1,11 @@
 import pygame
-from constants import TILE_SIZE
+from constants import (
+    ICE_DRIFT_ALIGN,
+    ICE_DRIFT_FRICTION,
+    ICE_DRIFT_THRESHOLD,
+    ICE_TRACTION,
+    TILE_SIZE,
+)
 #tile size is 64 which means chaque case mesure 64x64 pixels
 #class RoadTile represente une seule case du circuit
 class IceTile:
@@ -9,6 +15,11 @@ class IceTile:
         self.row = row
         self.block = None  # bloc posé sur la case (départ, boost, ...)
         self.sprite: pygame.Surface | None = None
+        # Glace : faible traction, dérapage quasi systématique, très peu de frottements
+        self.traction = ICE_TRACTION
+        self.drift_threshold = ICE_DRIFT_THRESHOLD
+        self.drift_friction = ICE_DRIFT_FRICTION
+        self.drift_align = ICE_DRIFT_ALIGN
 
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:  #pour obtenir l'image de la case
         if self.sprite and self.sprite.get_width() == tile_size: #we check if it already exists and if it has the right size

@@ -40,13 +40,33 @@ class Car:
         self.current_tile = None  # case où se trouve la voiture
         self.laps: int = 0
         self.checkpoints_passed: set[int] = set()  # checkpoints passés pendant ce tour
+        self.start_pos: tuple[int, int] = (start_col, start_row)
         self.last_checkpoint: tuple[int, int] | None = None  # (col, row) du dernier checkpoint
+        self.last_checkpoint_angle: float = 0.0
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
-        self.speed += CAR_ACCELERATION
+        # Accélère la voiture selon le coefficient de traction du terrain.
+        traction = self.current_tile.traction if self.current_tile is not None else 1.0
+        self.speed += CAR_ACCELERATION * traction
+
+    def respawn(self) -> None:
+        # Téléporte la voiture au dernier point de passage (ou au départ) avec une vitesse nulle.
+        col, row = self.last_checkpoint if self.last_checkpoint is not None else self.start_pos
+        self.x = col * TILE_SIZE + TILE_SIZE // 2
+        self.y = row * TILE_SIZE + TILE_SIZE // 2
+        self.speed = 0.0
+        self.angle = self.last_checkpoint_angle
+        self.velocity_angle = self.angle
+        self.is_drifting = False
 
     def update_position(self) -> None:
+        # Met à jour le dérapage, les frottements et la position selon le terrain.
+        tile = self.current_tile
+        drift_threshold = tile.drift_threshold if tile is not None else DEFAULT_DRIFT_THRESHOLD
+        drift_align = tile.drift_align if tile is not None else DEFAULT_DRIFT_ALIGN
+        drift_friction = tile.drift_friction if tile is not None else DEFAULT_DRIFT_FRICTION
+
         # Écart angulaire ramené dans [-180°, +180°] entre orientation et vitesse
         angle_diff = (self.angle - self.velocity_angle + 180) % 360 - 180
         drift_metric = abs(angle_diff) * abs(self.speed)
@@ -56,27 +76,27 @@ class Car:
             self.is_drifting = False
             self.velocity_angle = self.angle
         elif not self.is_drifting:
-            if drift_metric > DEFAULT_DRIFT_THRESHOLD:
+            if drift_metric > drift_threshold:
                 self.is_drifting = True
         else:
-            if abs(angle_diff) < 5.0 and drift_metric < DEFAULT_DRIFT_THRESHOLD * 0.7:
+            if abs(angle_diff) < 5.0 and drift_metric < drift_threshold * 0.7:
                 self.is_drifting = False
 
         # Réalignement progressif de la direction de vitesse vers l'orientation
-        align_rate = DEFAULT_DRIFT_ALIGN if self.is_drifting else DEFAULT_GRIP_ALIGN
+        align_rate = drift_align if self.is_drifting else DEFAULT_GRIP_ALIGN
         self.velocity_angle = (self.velocity_angle + angle_diff * align_rate) % 360
 
         #Frottements de l'air: roulement ; frottements de dérapage
         if self.speed > 0.0:
             drag = AIR_FRICTION * self.speed * self.speed + ROLLING_FRICTION * self.speed
             if self.is_drifting:
-                drag += DEFAULT_DRIFT_FRICTION * self.speed * (abs(angle_diff) / 45.0)
+                drag += drift_friction * self.speed * (abs(angle_diff) / 45.0)
             self.speed = max(0.0, self.speed - drag)
         elif self.speed < 0.0:
             abs_speed = abs(self.speed)
             drag = AIR_FRICTION * abs_speed * abs_speed + ROLLING_FRICTION * abs_speed
             if self.is_drifting:
-                drag += DEFAULT_DRIFT_FRICTION * abs_speed * (abs(angle_diff) / 45.0)
+                drag += drift_friction * abs_speed * (abs(angle_diff) / 45.0)
             self.speed = min(0.0, self.speed + drag)
 
         # Arret voiture à très faible vitesse
@@ -101,10 +121,11 @@ class Car:
 
     def brake_or_reverse(self) -> None:
         """Freine si la voiture avance, sinon marche arrière plafonnée."""
+        traction = self.current_tile.traction if self.current_tile is not None else 1.0
         if self.speed > 0.0:
-            self.speed = max(0.0, self.speed - CAR_BRAKE_DECELERATION)
+            self.speed = max(0.0, self.speed - CAR_BRAKE_DECELERATION * traction)
         else:
-            self.speed = max(-CAR_MAX_REVERSE_SPEED, self.speed - CAR_REVERSE_ACCELERATION)
+            self.speed = max(-CAR_MAX_REVERSE_SPEED, self.speed - CAR_REVERSE_ACCELERATION * traction)
 
     def turn_left(self) -> None:   #la tourne a gauche augmente l'angle
         if self.speed > 0: 

@@ -65,6 +65,7 @@ class CheckpointBlock(Block):
     def on_car_enter(self, car) -> None:
         car.checkpoints_passed.add(self.index)
         car.last_checkpoint = (self.col, self.row)
+        car.last_checkpoint_angle = car.angle
 
 
 class FinishLineBlock(Block):
@@ -81,3 +82,5 @@ class FinishLineBlock(Block):
         if len(car.checkpoints_passed) == self.checkpoint_count:
             car.laps += 1
             car.checkpoints_passed.clear()
+            car.last_checkpoint = (self.col, self.row)
+            car.last_checkpoint_angle = car.angle
