@@ -1,8 +1,6 @@
 from constants import (
     COLOR_PLAYER_1,
     COLOR_PLAYER_2,
-    GRID_COLS,
-    GRID_ROWS,
     GameState,
 )
 from model.block import BoostBlock, CheckpointBlock, FinishLineBlock, StartBlock

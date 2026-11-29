@@ -93,7 +93,7 @@ class GameView:
             return
 
         laps_req = model.circuit.laps_required
-        total_cp = model.circuit.checkpoint_count()
+        total_cp = len(model.circuit.get_checkpoint_indexes())
 
         for car in model.cars:
             panel_w, panel_h = 310, 42

@@ -27,4 +27,4 @@ python main.py
 
 - MAFFIA Edaordo
 - CHATAWI Yasmine
-- ... Kyrylo
+- HOVIADIN Kyrylo
