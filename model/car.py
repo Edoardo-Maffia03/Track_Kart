@@ -1,6 +1,8 @@
+import os
 import pygame
 import math
 from constants import (
+    ASSETS_DIR,
     CAR_ACCELERATION,
     CAR_BRAKE_DECELERATION,
     CAR_HEIGHT,
@@ -109,10 +111,12 @@ class Car:
         self.y -= self.speed * math.sin(rad)
 
     def build_sprite(self) -> pygame.Surface:
-        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        pygame.draw.rect(surf, self.color, (0, 0, CAR_WIDTH,
-                         CAR_HEIGHT), border_radius=5)
-        return surf
+        """Charge et redimensionne l'image PNG de la voiture depuis assets/."""
+        path = os.path.join(ASSETS_DIR, f"car_{self.player_id}.png")
+        img = pygame.image.load(path)
+        if pygame.display.get_surface() is not None:
+            img = img.convert_alpha()
+        return pygame.transform.smoothscale(img, (CAR_WIDTH, CAR_HEIGHT))
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
         rotated = pygame.transform.rotate(self.sprite, self.angle - 90) #90 parce que l'avant de la voiture est pointé vers le haut ( de base ), mtn elle a la meme direction que le mouvement

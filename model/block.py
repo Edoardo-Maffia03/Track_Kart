@@ -14,6 +14,7 @@ class Block(ABC):
 
     color = (255, 255, 255)
     label = ""
+    image_name = ""
 
     def __init__(self, col: int, row: int):
         self.col = col
@@ -28,6 +29,7 @@ class StartBlock(Block):
     """Position de départ d'un joueur."""
 
     color = COLOR_BLOCK_START
+    image_name = "start.png"
 
     def __init__(self, col: int, row: int, player_id: int):
         super().__init__(col, row)
@@ -43,6 +45,7 @@ class BoostBlock(Block):
 
     color = COLOR_BLOCK_BOOST
     label = "B"
+    image_name = "boost.png"
 
     def on_car_enter(self, car) -> None:
         car.speed += BOOST_SPEED
@@ -56,6 +59,7 @@ class CheckpointBlock(Block):
     """
 
     color = COLOR_BLOCK_CHECKPOINT
+    image_name = "checkpoint.png"
 
     def __init__(self, col: int, row: int, index: int):
         super().__init__(col, row)
@@ -73,6 +77,7 @@ class FinishLineBlock(Block):
 
     color = COLOR_BLOCK_FINISH
     label = "L"
+    image_name = "finish.png"
 
     def __init__(self, col: int, row: int, checkpoint_count: int):
         super().__init__(col, row)

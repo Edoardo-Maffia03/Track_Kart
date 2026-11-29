@@ -1,10 +1,20 @@
+import os
 import pygame
 from constants import (
+    ASSETS_DIR,
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
     GameState
 )
 from model.game_model import GameModel
+
+TILE_IMAGES = {
+    "RoadTile": "road.png",
+    "GrassTile": "grass.png",
+    "DirtTile": "dirt.png",
+    "IceTile": "ice.png",
+    "VoidTile": "void.png",
+}
 
 
 class GameView:
@@ -14,6 +24,7 @@ class GameView:
         self.font = pygame.font.SysFont("Arial", 24)
         self.hud_font = pygame.font.SysFont("Arial", 18, bold=True)
         self.title_font = pygame.font.SysFont("Arial", 30, bold=True)
+        self.images: dict[str, pygame.Surface] = {}
 
     def draw(self, model: GameModel) -> None:
         self.screen.fill(COLOR_BG)
@@ -49,26 +60,33 @@ class GameView:
         for row_idx, row in enumerate(model.circuit.grid):
             for col_idx, tile in enumerate(row):
                 x, y = col_idx * TILE_SIZE, row_idx * TILE_SIZE
-                self.screen.blit(tile.get_sprite(TILE_SIZE), (x, y))
+                tile_img = self._get_image(TILE_IMAGES[type(tile).__name__])
+                self.screen.blit(tile_img, (x, y))
                 if tile.block is not None:
                     self._draw_block(tile.block, x, y)
 
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
-        
+
         self._draw_hud(model)
         if model.winner is not None:
             self._draw_winner(model)
 
-    def _draw_block(self, block, x: int, y: int) -> None:
-        """Dessine un bloc : un carré de couleur avec sa lettre."""
-        rect = pygame.Rect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8)
-        pygame.draw.rect(self.screen, block.color, rect, border_radius=6)
-        text = self.font.render(block.label, True, COLOR_TEXT)
-        self.screen.blit(text, text.get_rect(center=rect.center))
+    def _get_image(self, filename: str) -> pygame.Surface:
+        """Charge et met en cache une image PNG depuis le dossier assets/."""
+        if filename not in self.images:
+            path = os.path.join(ASSETS_DIR, filename)
+            img = pygame.image.load(path).convert_alpha()
+            self.images[filename] = pygame.transform.smoothscale(
+                img, (TILE_SIZE, TILE_SIZE)
+            )
+        return self.images[filename]
 
-            
+    def _draw_block(self, block, x: int, y: int) -> None:
+        """Dessine l'image associée au bloc sur sa case."""
+        self.screen.blit(self._get_image(block.image_name), (x, y))
+
     def _draw_hud(self, model: GameModel) -> None:
         """Affiche les tours, les checkpoints validés et l'état de dérapage des joueurs."""
         if model.circuit is None:
@@ -123,3 +141,4 @@ class GameView:
         )
         self.screen.blit(sub_surf, sub_surf.get_rect(center=(cx, cy + 32)))
             
+        

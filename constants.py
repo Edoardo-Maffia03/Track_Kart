@@ -1,3 +1,7 @@
+import os
+
+ASSETS_DIR = os.path.join(os.path.dirname(__file__), "assets")
+
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 768
 FPS = 60
