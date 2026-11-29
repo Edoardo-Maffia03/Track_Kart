@@ -18,7 +18,7 @@ CAR_TURN_SPEED = 3.0
 # Frottements de l'air et paramètres de dérapage (route)
 AIR_FRICTION = 0.0018
 ROLLING_FRICTION = 0.004
-CAR_STOP_SPEED = 0.02
+CAR_STOP_SPEED = 0.003
 DEFAULT_DRIFT_THRESHOLD = 32.0  # seuil de dérapage
 DEFAULT_GRIP_ALIGN = 0.25       # réalignement rapide hors dérapage
 DEFAULT_DRIFT_ALIGN = 0.06      # réalignement lent en dérapage (glisse visible)
@@ -40,7 +40,7 @@ DIRT_DRIFT_THRESHOLD = 11.0
 DIRT_DRIFT_FRICTION = 0.014
 DIRT_DRIFT_ALIGN = 0.045
 
-ICE_TRACTION = 0.30
+ICE_TRACTION = 0.35
 ICE_DRIFT_THRESHOLD = 3.0
 ICE_DRIFT_FRICTION = 0.001
 ICE_DRIFT_ALIGN = 0.018
