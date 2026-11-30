@@ -21,6 +21,9 @@ class GameModel:
         self.cars: list[Car] = []
         self.winner: Car | None = None
         self.circuit_index: int = 0  # circuit choisi dans CIRCUITS
+        self.player1_name: str = ""
+        self.player2_name: str = ""
+        self.input: int = 0  # nom en cours de saisie dans le menu : 0 aucun, 1 ou 2 joueur
 
     def load_circuit(self) -> None:
         """Construit le circuit choisi (terrains puis blocs) et place les voitures."""
@@ -53,6 +56,11 @@ class GameModel:
     def get_circuit_name(self) -> str:
         """Renvoie le nom du circuit choisi."""
         return CIRCUITS[self.circuit_index]["name"]
+
+    def get_player_name(self, player_id: int) -> str:
+        """Renvoie le nom tapé dans le menu, ou « Joueur N » si le joueur n'a rien écrit."""
+        name = self.player1_name if player_id == 1 else self.player2_name
+        return name if name else f"Joueur {player_id}"
 
     def place_blocks(self, grid: list[list], block_map: list[str]) -> None:
         """Pose sur la grille les blocs décrits par une carte de lettres."""
