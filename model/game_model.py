@@ -46,6 +46,14 @@ class GameModel:
         self.winner = None
         self.spawn_cars()
 
+    def change_circuit(self, step: int) -> None:
+        """Passe au circuit suivant (step=1) ou précédent (step=-1) dans le menu."""
+        self.circuit_index = (self.circuit_index + step) % len(CIRCUITS)
+
+    def get_circuit_name(self) -> str:
+        """Renvoie le nom du circuit choisi."""
+        return CIRCUITS[self.circuit_index]["name"]
+
     def place_blocks(self, grid: list[list], block_map: list[str]) -> None:
         """Pose sur la grille les blocs décrits par une carte de lettres."""
         # Il faut connaître le nombre de checkpoints avant de créer la ligne d'arrivée
