@@ -1,7 +1,7 @@
 import pygame
 import sys
 from constants import (
-    WINDOW_WIDTH, WINDOW_HEIGHT, FPS,
+    WINDOW_WIDTH, WINDOW_HEIGHT, FPS, MAX_NAME_LENGTH,
     GameState
 )
 from model.game_model import GameModel
@@ -32,23 +32,72 @@ class GameController:
                 self.quit()
 
             elif event.type == pygame.KEYDOWN:
-                self.handle_keydown(event.key)
+                self.handle_keydown(event)
 
-    def handle_keydown(self, key: int) -> None:
+            elif event.type == pygame.MOUSEBUTTONDOWN and self.model.state == GameState.MENU:
+                self.handle_menu_click(event.pos)
+
+    def handle_keydown(self, event: pygame.event.Event) -> None:
 
         state = self.model.state
 
         if state == GameState.MENU:
-            self.handle_menu_key(key)
+            if self.model.input != 0:
+                self.handle_name_typing(event)
+            else:
+                self.handle_menu_key(event.key)
         elif state == GameState.RACING:
-            self.handle_racing_key(key)
+            self.handle_racing_key(event.key)
+
+    def handle_name_typing(self, event: pygame.event.Event) -> None:
+        """Ajoute ou efface des lettres dans le nom du joueur sélectionné."""
+        name = self.model.player1_name if self.model.input == 1 else self.model.player2_name
+
+        if event.key in (pygame.K_RETURN, pygame.K_ESCAPE):
+            self.model.input = 0  # fin de la saisie
+            return
+        if event.key == pygame.K_BACKSPACE:
+            name = name[:-1]  # efface la dernière lettre
+        elif event.unicode.isprintable() and len(name) < MAX_NAME_LENGTH:
+            name += event.unicode
+
+        if self.model.input == 1:
+            self.model.player1_name = name
+        else:
+            self.model.player2_name = name
+
+    def handle_menu_click(self, pos: tuple[int, int]) -> None:
+        """Réagit à un clic sur un des boutons du menu."""
+        button = self.view.get_menu_button_at(pos)
+        self.model.input = 0  # un clic ailleurs arrête la saisie
+
+        if button == "name_1":
+            self.model.input = 1
+        elif button == "name_2":
+            self.model.input = 2
+        elif button == "circuit_prev":
+            self.model.change_circuit(-1)
+        elif button == "circuit_next":
+            self.model.change_circuit(1)
+        elif button == "start":
+            self.start_race()
+        elif button == "quit":
+            self.quit()
 
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
-            self.model.load_circuit()
-            self.model.state = GameState.RACING
+            self.start_race()
         elif key == pygame.K_ESCAPE:
             self.quit()
+        elif key == pygame.K_LEFT:
+            self.model.change_circuit(-1)
+        elif key == pygame.K_RIGHT:
+            self.model.change_circuit(1)
+
+    def start_race(self) -> None:
+        """Charge le circuit choisi et lance la course."""
+        self.model.load_circuit()
+        self.model.state = GameState.RACING
 
     def handle_racing_key(self, key: int) -> None:
         """Permet de revenir au menu pendant la course ou de relancer en fin de partie."""
