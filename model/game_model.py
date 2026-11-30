@@ -5,7 +5,7 @@ from constants import (
 )
 from model.block import BoostBlock, CheckpointBlock, FinishLineBlock, StartBlock
 from model.car import Car
-from model.circuit import Circuit, CIRCUIT_1, CIRCUIT_1_BLOCKS
+from model.circuit import Circuit, CIRCUITS
 from model.road_tile import RoadTile
 from model.grass_tile import GrassTile
 from model.ice_tile import IceTile
@@ -20,10 +20,13 @@ class GameModel:
         self.circuit: Circuit | None = None
         self.cars: list[Car] = []
         self.winner: Car | None = None
+        self.circuit_index: int = 0  # circuit choisi dans CIRCUITS
 
     def load_circuit(self) -> None:
+        """Construit le circuit choisi (terrains puis blocs) et place les voitures."""
+        data = CIRCUITS[self.circuit_index]
         grid = []
-        for row, line in enumerate(CIRCUIT_1):
+        for row, line in enumerate(data["terrain"]):
             grid_row = []
             for col, letter in enumerate(line):
                 if letter == "R":
@@ -37,7 +40,7 @@ class GameModel:
                 elif letter == "V":
                     grid_row.append(VoidTile(col, row))
             grid.append(grid_row)
-        self.place_blocks(grid, CIRCUIT_1_BLOCKS)
+        self.place_blocks(grid, data["blocks"])
 
         self.circuit = Circuit(grid=grid)
         self.winner = None

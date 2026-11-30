@@ -78,3 +78,44 @@ CIRCUIT_1_BLOCKS = [
 "................",
 ]
 
+
+# Circuit autour d'un gouffre (le vide au milieu).
+# Un pont de glace traverse le gouffre : raccourci risqué,
+# si on glisse on tombe et on repart du dernier checkpoint.
+# Le chemin du bas, en terre, est plus long mais sans danger (avec un boost).
+# Les deux chemins passent par les mêmes checkpoints.
+CIRCUIT_2 = [
+"GGGGGGGGGGGGGGGG",
+"GGRRRRRRRRDRRRGG",
+"GRRRRRRRRRRDRRRG",
+"GRRVVVVVVVVVVRRG",
+"GRRVVVVVVVVVVRRG",
+"GDRIIIIRRIIIIRRG",
+"GRRIIIIDRIIIIRRG",
+"GDRVVVVVVVVVVRDG",
+"GRRVVVVVVVVVVRRG",
+"GRRDDDDDDDDDDRDG",
+"GGRDDDDDDDDDDDGG",
+"GGGGGGGGGGGGGGGG",
+]
+
+CIRCUIT_2_BLOCKS = [
+"................",
+"....L1..a.......",
+"....L2..a.......",
+".cc..........bb.",
+"................",
+"................",
+"................",
+"................",
+"................",
+".......B........",
+"................",
+"................",
+]
+
+# Liste des circuits proposés dans le menu
+CIRCUITS = [
+    {"name": "Classique", "terrain": CIRCUIT_1, "blocks": CIRCUIT_1_BLOCKS},
+    {"name": "Le Gouffre", "terrain": CIRCUIT_2, "blocks": CIRCUIT_2_BLOCKS},
+]
