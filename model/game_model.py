@@ -5,7 +5,7 @@ from constants import (
 )
 from model.block import BoostBlock, CheckpointBlock, FinishLineBlock, StartBlock
 from model.car import Car
-from model.circuit import Circuit, CIRCUIT_1
+from model.circuit import Circuit, CIRCUIT_1, CIRCUIT_1_BLOCKS
 from model.road_tile import RoadTile
 from model.grass_tile import GrassTile
 from model.ice_tile import IceTile
@@ -37,23 +37,31 @@ class GameModel:
                 elif letter == "V":
                     grid_row.append(VoidTile(col, row))
             grid.append(grid_row)
-        # Blocs placés à la main sur CIRCUIT_1 (en attendant une grille de blocs)
-        grid[1][4].block = StartBlock(4, 1, player_id=1)
-        grid[2][4].block = StartBlock(4, 2, player_id=2)
-        grid[1][3].block = FinishLineBlock(3, 1, checkpoint_count=3)
-        grid[2][3].block = FinishLineBlock(3, 2, checkpoint_count=3)
-        grid[1][9].block = BoostBlock(9, 1)
-        grid[2][9].block = BoostBlock(9, 2)
-        grid[3][13].block = CheckpointBlock(13, 3, index=1)
-        grid[3][14].block = CheckpointBlock(14, 3, index=1)
-        grid[7][8].block = CheckpointBlock(8, 7, index=2)
-        grid[7][9].block = CheckpointBlock(9, 7, index=2)
-        grid[6][1].block = CheckpointBlock(1, 6, index=3)
-        grid[6][2].block = CheckpointBlock(2, 6, index=3)
+        self.place_blocks(grid, CIRCUIT_1_BLOCKS)
 
         self.circuit = Circuit(grid=grid)
         self.winner = None
         self.spawn_cars()
+
+    def place_blocks(self, grid: list[list], block_map: list[str]) -> None:
+        """Pose sur la grille les blocs décrits par une carte de lettres."""
+        # Il faut connaître le nombre de checkpoints avant de créer la ligne d'arrivée
+        checkpoint_letters = {letter for line in block_map for letter in line if letter.islower()}
+        checkpoint_count = len(checkpoint_letters)
+
+        for row, line in enumerate(block_map):
+            for col, letter in enumerate(line):
+                if letter in ("1", "2"):
+                    block = StartBlock(col, row, player_id=int(letter))
+                elif letter == "L":
+                    block = FinishLineBlock(col, row, checkpoint_count=checkpoint_count)
+                elif letter == "B":
+                    block = BoostBlock(col, row)
+                elif letter.islower():
+                    block = CheckpointBlock(col, row, index=ord(letter) - ord("a") + 1)
+                else:
+                    continue
+                grid[row][col].block = block
 
     def spawn_cars(self) -> None:
         """Place chaque voiture sur son bloc de départ."""
