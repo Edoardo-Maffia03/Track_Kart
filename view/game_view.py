@@ -10,6 +10,9 @@ from constants import (
 from model.circuit import CIRCUITS
 from model.game_model import GameModel
 
+from model.car_models import CAR_MODELS, make_car_sprite #CAR_MODELS :for the names and caract. of the five cars
+#make_car_sprite : to display the image of the model
+
 TILE_IMAGES = {
     "RoadTile": "road.png",
     "GrassTile": "grass.png",
@@ -30,6 +33,10 @@ MENU_BUTTONS = {
     "circuit_next": pygame.Rect(MENU_CX + 151, 205, 44, 44),
     "name_1": pygame.Rect(140, 400, 300, 55),
     "name_2": pygame.Rect(584, 400, 300, 55),
+    "car_1_prev": pygame.Rect(145, 470, 40, 40),  # fleche gauche joueur 1
+    "car_1_next": pygame.Rect(395, 470, 40, 40),  # fleche droite joueur 1
+    "car_2_prev": pygame.Rect(589, 470, 40, 40),  # fleche gauche joueur 2
+    "car_2_next": pygame.Rect(839, 470, 40, 40),  # fleche droite joueur 2
     "start": pygame.Rect(MENU_CX - 170, 590, 340, 60),
     "quit": pygame.Rect(MENU_CX - 100, 680, 200, 50),
 }
@@ -96,8 +103,18 @@ class GameView:
         else:
             self._draw_button(field, "Cliquer pour écrire un nom", COLOR_TEXT_DIM)
 
-        keys_surf = self.hud_font.render(f"Touches : {keys}", True, COLOR_TEXT_DIM)
-        self.screen.blit(keys_surf, keys_surf.get_rect(center=(panel.centerx, panel.bottom - 50)))
+        car_model = model.get_car_model(player_id) # voiture choisie par le joueur
+
+        self._draw_button(MENU_BUTTONS[f"car_{player_id}_prev"], "<", COLOR_ACCENT)# affichage des fleches
+        self._draw_button(MENU_BUTTONS[f"car_{player_id}_next"], ">", COLOR_ACCENT)
+
+        car_name = self.hud_font.render(car_model["name"], True, COLOR_TEXT) # affichage du nom de la voiture
+        self.screen.blit(car_name, car_name.get_rect(center=(panel.centerx, 490))) #affiche le nom a l'ecran
+        car_img = make_car_sprite(car_model)  # image de la voiture choisie
+        car_img = pygame.transform.scale(car_img, (45, 70))  # agrandit pour le menu
+
+        car_rect = car_img.get_rect(center=(panel.centerx, 565))  # position de l'image
+        self.screen.blit(car_img, car_rect)  # affiche la voiture
 
     def _draw_button(self, rect: pygame.Rect, label: str, text_color: tuple[int, int, int],
                      border: tuple[int, int, int] = COLOR_PANEL_BORDER) -> None:

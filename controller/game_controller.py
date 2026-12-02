@@ -79,6 +79,14 @@ class GameController:
             self.model.change_circuit(-1)
         elif button == "circuit_next":
             self.model.change_circuit(1)
+        elif button == "car_1_prev":
+            self.model.change_car(1, -1)  # voiture precedente joueur 1
+        elif button == "car_1_next":
+            self.model.change_car(1, 1)   # voiture suivante joueur 1
+        elif button == "car_2_prev":
+            self.model.change_car(2, -1)  # voiture precedente joueur 2
+        elif button == "car_2_next":
+            self.model.change_car(2, 1)   # voiture suivante joueur 2
         elif button == "start":
             self.start_race()
         elif button == "quit":
