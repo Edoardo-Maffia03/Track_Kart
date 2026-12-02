@@ -11,6 +11,7 @@ from model.grass_tile import GrassTile
 from model.ice_tile import IceTile
 from model.dirt_tile import DirtTile
 from model.void_tile import VoidTile
+from model.car_models import CAR_MODELS #to access my list of cars
 
 
 class GameModel:
@@ -24,6 +25,7 @@ class GameModel:
         self.player1_name: str = ""
         self.player2_name: str = ""
         self.input: int = 0  # nom en cours de saisie dans le menu : 0 aucun, 1 ou 2 joueur
+        self.car_choices = [0, 1]  # the chosen car by each pllayer (0 and 1: les indices of 2 cars)
 
     def load_circuit(self) -> None:
         """Construit le circuit choisi (terrains puis blocs) et place les voitures."""
@@ -52,6 +54,15 @@ class GameModel:
     def change_circuit(self, step: int) -> None:
         """Passe au circuit suivant (step=1) ou précédent (step=-1) dans le menu."""
         self.circuit_index = (self.circuit_index + step) % len(CIRCUITS)
+
+    def change_car(self, player_id: int, step: int) -> None:  #permet aux joueurs de passer d'une voiture à une autre ds le menu
+        index = player_id - 1  # joueur 1 = index 0, joueur 2 = index 1
+        self.car_choices[index] = (self.car_choices[index] + step) % len(CAR_MODELS)
+
+    def get_car_model(self, player_id: int) -> dict: #récup les caracteristiques de la voiture choisie par le joueur
+        #player id is player nb 1 or 2
+        index = self.car_choices[player_id - 1]  # the car that the player chose
+        return CAR_MODELS[index]  # retourne le modele choisi 
 
     def get_circuit_name(self) -> str:
         """Renvoie le nom du circuit choisi."""
@@ -90,7 +101,8 @@ class GameModel:
             start = self.circuit.get_start_block(player_id)
             if start is None:
                 continue
-            car = Car(start.col, start.row, player_id=player_id, color=color)
+            car = Car(start.col, start.row, player_id=player_id, color=color, 
+                      car_model=self.get_car_model(player_id) ) # recupere la voiture choisie)
             car.current_tile = self.circuit.get_tile(start.col, start.row)
             self.cars.append(car)
 

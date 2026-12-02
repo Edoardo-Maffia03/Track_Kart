@@ -1,6 +1,7 @@
 import os
 import pygame
 import math
+from model.car_models import CAR_MODELS, make_car_sprite
 from constants import (
     ASSETS_DIR,
     CAR_ACCELERATION,
@@ -30,7 +31,13 @@ class Car:
         start_row: int,
         player_id: int = 1,
         color: tuple[int, int, int] = COLOR_PLAYER_1,
+        car_model: dict | None = None,
+
     ):
+        if car_model is None:
+            car_model = CAR_MODELS[0]  # voiture par defaut
+        self.car_model = car_model  # modele choisi
+        self.acceleration = car_model["acceleration"]  # acceleration de cette voiture
         self.player_id = player_id
         self.color = color
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
@@ -50,7 +57,7 @@ class Car:
     def accelerate(self) -> None:
         # Accélère la voiture selon le coefficient de traction du terrain.
         traction = self.current_tile.traction if self.current_tile is not None else 1.0
-        self.speed += CAR_ACCELERATION * traction
+        self.speed += self.acceleration * traction # acceleration depending on  modele 
 
     def respawn(self) -> None:
         # Téléporte la voiture au dernier point de passage (ou au départ) avec une vitesse nulle.
@@ -111,12 +118,7 @@ class Car:
         self.y -= self.speed * math.sin(rad)
 
     def build_sprite(self) -> pygame.Surface:
-        """Charge et redimensionne l'image PNG de la voiture depuis assets/."""
-        path = os.path.join(ASSETS_DIR, f"car_{self.player_id}.png")
-        img = pygame.image.load(path)
-        if pygame.display.get_surface() is not None:
-            img = img.convert_alpha()
-        return pygame.transform.smoothscale(img, (CAR_WIDTH, CAR_HEIGHT))
+        return make_car_sprite(self.car_model) # image of my chosen model
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
         rotated = pygame.transform.rotate(self.sprite, self.angle - 90) #90 parce que l'avant de la voiture est pointé vers le haut ( de base ), mtn elle a la meme direction que le mouvement
