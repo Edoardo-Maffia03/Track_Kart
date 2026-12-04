@@ -10,6 +10,7 @@ from controller.input_handler import InputHandler
 
 
 class GameController:
+    """Fait le lien entre le clavier/la souris, le modèle et la vue."""
 
     def __init__(self):
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -20,6 +21,7 @@ class GameController:
         self.running = True
 
     def run(self) -> None:
+        """Boucle principale : événements, mise à jour, affichage."""
         while self.running:
             self.handle_events()
             self.update()
@@ -27,6 +29,7 @@ class GameController:
             self.clock.tick(FPS)
 
     def handle_events(self) -> None:
+        """Traite les événements pygame (fermeture, touches, clics)."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.quit()
@@ -38,7 +41,7 @@ class GameController:
                 self.handle_menu_click(event.pos)
 
     def handle_keydown(self, event: pygame.event.Event) -> None:
-
+        """Envoie la touche au bon traitement selon l'état du jeu."""
         state = self.model.state
 
         if state == GameState.MENU:
@@ -80,19 +83,20 @@ class GameController:
         elif button == "circuit_next":
             self.model.change_circuit(1)
         elif button == "car_1_prev":
-            self.model.change_car(1, -1)  # voiture precedente joueur 1
+            self.model.change_car(1, -1)
         elif button == "car_1_next":
-            self.model.change_car(1, 1)   # voiture suivante joueur 1
+            self.model.change_car(1, 1)
         elif button == "car_2_prev":
-            self.model.change_car(2, -1)  # voiture precedente joueur 2
+            self.model.change_car(2, -1)
         elif button == "car_2_next":
-            self.model.change_car(2, 1)   # voiture suivante joueur 2
+            self.model.change_car(2, 1)
         elif button == "start":
             self.start_race()
         elif button == "quit":
             self.quit()
 
     def handle_menu_key(self, key: int) -> None:
+        """Gère les touches du menu : lancer, quitter, changer de circuit."""
         if key == pygame.K_RETURN:
             self.start_race()
         elif key == pygame.K_ESCAPE:
@@ -108,13 +112,14 @@ class GameController:
         self.model.state = GameState.RACING
 
     def handle_racing_key(self, key: int) -> None:
-        """Permet de revenir au menu pendant la course ou de relancer en fin de partie."""
+        """Revient au menu (Échap) ou relance la course une fois finie (Entrée)."""
         if key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
         elif key == pygame.K_RETURN and self.model.winner is not None:
             self.model.load_circuit()
 
     def update(self) -> None:
+        """Applique les commandes des joueurs puis fait avancer la course."""
         if self.model.state != GameState.RACING or self.model.winner is not None:
             return
 
@@ -124,6 +129,7 @@ class GameController:
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
+        """Transmet à la voiture les actions demandées par son joueur."""
         if player_input["accelerate"]:
             car.accelerate()
         if player_input["brake"]:
@@ -134,9 +140,11 @@ class GameController:
             car.turn_right()
 
     def render(self) -> None:
+        """Demande à la vue de dessiner l'état actuel."""
         self.view.draw(self.model)
 
     def quit(self) -> None:
+        """Ferme le jeu."""
         self.running = False
         pygame.quit()
         sys.exit()

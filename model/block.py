@@ -6,9 +6,9 @@ from constants import (
 
 
 class Block(ABC):
-    """Bloc posé sur une case du circuit (départ, boost, ...)."""
+    """Bloc posé sur une case du circuit (départ, boost, checkpoint, arrivée)."""
 
-    image_name = ""
+    image_name = ""  # image dans assets/
 
     def __init__(self, col: int, row: int):
         self.col = col
@@ -16,11 +16,11 @@ class Block(ABC):
 
     @abstractmethod
     def on_car_enter(self, car) -> None:
-        """Effet du bloc quand une voiture arrive sur sa case."""
+        """Applique l'effet du bloc quand une voiture entre sur sa case."""
 
 
 class StartBlock(Block):
-    """Position de départ d'un joueur."""
+    """Case de départ d'un joueur."""
 
     image_name = "start.png"
 
@@ -29,23 +29,23 @@ class StartBlock(Block):
         self.player_id = player_id
 
     def on_car_enter(self, car) -> None:
-        pass  # pas d'effet pendant la course
+        """Ne fait rien : le départ sert seulement à placer la voiture."""
 
 
 class BoostBlock(Block):
-    """Donne un coup d'accélération à la voiture."""
+    """Bloc qui donne un coup de vitesse."""
 
     image_name = "boost.png"
 
     def on_car_enter(self, car) -> None:
+        """Ajoute BOOST_SPEED à la vitesse de la voiture."""
         car.speed += BOOST_SPEED
 
 
 class CheckpointBlock(Block):
-    """Checkpoint que la voiture doit passer avant la ligne d'arrivée.
+    """Checkpoint à passer avant la ligne d'arrivée.
 
-    Un même checkpoint peut couvrir plusieurs cases : elles ont alors
-    le même index.
+    Un checkpoint peut couvrir plusieurs cases : elles ont alors le même index.
     """
 
     image_name = "checkpoint.png"
@@ -55,13 +55,14 @@ class CheckpointBlock(Block):
         self.index = index
 
     def on_car_enter(self, car) -> None:
+        """Valide le checkpoint et le garde comme point de réapparition."""
         car.checkpoints_passed.add(self.index)
         car.last_checkpoint = (self.col, self.row)
         car.last_checkpoint_angle = car.angle
 
 
 class FinishLineBlock(Block):
-    """Ligne d'arrivée : compte un tour si tous les checkpoints sont passés."""
+    """Ligne d'arrivée."""
 
     image_name = "finish.png"
 
@@ -70,6 +71,7 @@ class FinishLineBlock(Block):
         self.checkpoint_count = checkpoint_count
 
     def on_car_enter(self, car) -> None:
+        """Compte un tour si tous les checkpoints du tour ont été passés."""
         if len(car.checkpoints_passed) == self.checkpoint_count:
             car.laps += 1
             car.checkpoints_passed.clear()

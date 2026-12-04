@@ -1,10 +1,7 @@
-
-#tile size is 64 which means chaque case mesure 64x64 pixels
-#class RoadTile represente une seule case du circuit
 class VoidTile:
+    """Case de vide : la voiture qui y entre réapparaît au dernier checkpoint."""
 
-    def __init__(self, col: int, row: int):  #on initialise chaque case
+    def __init__(self, col: int, row: int):
         self.col = col
         self.row = row
-        self.block = None  # bloc posé sur la case (départ, boost, ...)
-
+        self.block = None  # bloc posé sur la case, ou None
