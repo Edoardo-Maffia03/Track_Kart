@@ -1,7 +1,7 @@
 from constants import (
     COLOR_PLAYER_1,
     COLOR_PLAYER_2,
-    GameState,
+    GameState, FPS, COUNTDOWN_FRAMES,
 )
 from model.block import BoostBlock, CheckpointBlock, FinishLineBlock, StartBlock
 from model.car import Car
@@ -27,6 +27,7 @@ class GameModel:
         self.player2_name: str = ""
         self.input: int = 0  # nom en cours de saisie : 0 aucun, 1 ou 2 = numéro du joueur
         self.car_choices = [0, 1]  # indice dans CAR_MODELS de la voiture de chaque joueur
+        self.countdown_timer: int = 0 # en frames, 0 = pas de compte a rebours
 
     def load_circuit(self) -> None:
         """Construit le circuit choisi (terrains puis blocs) et place les voitures."""
@@ -50,6 +51,7 @@ class GameModel:
 
         self.circuit = Circuit(grid=grid)
         self.winner = None
+        self.countdown_timer = COUNTDOWN_FRAMES
         self.spawn_cars()
 
     def change_circuit(self, step: int) -> None:
@@ -108,10 +110,37 @@ class GameModel:
             car.current_tile = self.circuit.get_tile(start.col, start.row)
             self.cars.append(car)
 
+    def is_countdown(self) -> bool:
+        """True tant qu'on est sur 3, 2 ou 1 (les voitures attendent)."""
+        return self.countdown_timer > FPS
+
+
+    def get_countdown_text(self) -> str | None:
+        """Texte a afficher au milieu de l'ecran, None quand c'est fini."""
+
+        if self.countdown_timer > 3 * FPS:
+            return "3"
+
+        elif self.countdown_timer > 2 * FPS:
+            return "2"
+
+        elif self.countdown_timer > FPS:
+            return "1"
+
+        elif self.countdown_timer > 0:
+            return "GO !"
+
+        return None
+
     def update(self) -> None:
         """Avance la course d'une image et désigne le vainqueur."""
         if self.state != GameState.RACING or self.circuit is None:
             return
+        if self.countdown_timer > 0:
+            self.countdown_timer -= 1
+        if self.is_countdown():
+            return  # pas de physique avant le GO
+        
         for car in self.cars:
             car.update_position()
             self.check_tile(car)

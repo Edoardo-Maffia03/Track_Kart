@@ -53,6 +53,7 @@ ICE_DRIFT_ALIGN = 0.018
 # Blocs
 BOOST_SPEED = 3.0  # vitesse ajoutée par un boost
 DEFAULT_LAPS = 3   # nombre de tours pour gagner
+COUNTDOWN_FRAMES = 4 * FPS # Duree du countdown
 
 # Menu
 MAX_NAME_LENGTH = 12  # nombre maximal de caractères d'un nom
