@@ -10,9 +10,9 @@ from constants import (
 from model.circuit import CIRCUITS
 from model.game_model import GameModel
 
-from model.car_models import CAR_MODELS, make_car_sprite #CAR_MODELS :for the names and caract. of the five cars
-#make_car_sprite : to display the image of the model
+from model.car_models import make_car_sprite
 
+# Image de chaque type de case
 TILE_IMAGES = {
     "RoadTile": "road.png",
     "GrassTile": "grass.png",
@@ -21,38 +21,42 @@ TILE_IMAGES = {
     "VoidTile": "void.png",
 }
 
-# Images utilisées pour l'aperçu du circuit dans le menu (lettres des cartes)
-PREVIEW_TERRAIN = {"R": "road.png", "G": "grass.png", "D": "dirt.png", "I": "ice.png", "V": "void.png"}
+# Images de l'aperçu du circuit dans le menu, selon les lettres des cartes
+PREVIEW_TERRAIN = {
+    "R": "road.png", "G": "grass.png", "D": "dirt.png", "I": "ice.png", "V": "void.png",
+}
 PREVIEW_BLOCKS = {"1": "start.png", "2": "start.png", "L": "finish.png", "B": "boost.png"}
 PREVIEW_TILE = 10  # taille d'une case dans l'aperçu
 
-# Zones cliquables du menu (utilisées pour le dessin et pour les clics)
+# Zones cliquables du menu (servent au dessin et à la détection des clics)
 MENU_CX = WINDOW_WIDTH // 2
 MENU_BUTTONS = {
     "circuit_prev": pygame.Rect(MENU_CX - 195, 205, 44, 44),
     "circuit_next": pygame.Rect(MENU_CX + 151, 205, 44, 44),
     "name_1": pygame.Rect(140, 400, 300, 55),
     "name_2": pygame.Rect(584, 400, 300, 55),
-    "car_1_prev": pygame.Rect(145, 470, 40, 40),  # fleche gauche joueur 1
-    "car_1_next": pygame.Rect(395, 470, 40, 40),  # fleche droite joueur 1
-    "car_2_prev": pygame.Rect(589, 470, 40, 40),  # fleche gauche joueur 2
-    "car_2_next": pygame.Rect(839, 470, 40, 40),  # fleche droite joueur 2
+    "car_1_prev": pygame.Rect(145, 470, 40, 40),
+    "car_1_next": pygame.Rect(395, 470, 40, 40),
+    "car_2_prev": pygame.Rect(589, 470, 40, 40),
+    "car_2_next": pygame.Rect(839, 470, 40, 40),
     "start": pygame.Rect(MENU_CX - 170, 590, 340, 60),
     "quit": pygame.Rect(MENU_CX - 100, 680, 200, 50),
 }
 
 
 class GameView:
+    """Dessine le menu et la course à partir du modèle."""
 
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
         self.hud_font = pygame.font.SysFont("Arial", 18, bold=True)
         self.title_font = pygame.font.SysFont("Arial", 30, bold=True)
-        self.images: dict[str, pygame.Surface] = {}
+        self.images: dict[str, pygame.Surface] = {}  # images déjà chargées
         self.preview_images: dict[str, pygame.Surface] = {}
 
     def draw(self, model: GameModel) -> None:
+        """Dessine l'écran correspondant à l'état du jeu."""
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
@@ -61,7 +65,7 @@ class GameView:
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
-        """Affiche le menu : choix du circuit, noms des joueurs, lancer ou quitter."""
+        """Dessine le menu : circuit, panneaux des joueurs et boutons."""
         cx = MENU_CX
         # Fond coupé en deux : côté joueur 1 et côté joueur 2
         pygame.draw.rect(self.screen, COLOR_MENU_LEFT, (0, 0, cx, WINDOW_HEIGHT))
@@ -78,15 +82,17 @@ class GameView:
         self._draw_button(MENU_BUTTONS["circuit_next"], ">", COLOR_ACCENT)
 
         # Panneaux des deux joueurs
-        self._draw_player_panel(model, 1, pygame.Rect(100, 290, 380, 260), COLOR_PLAYER_1, "Z Q S D")
-        self._draw_player_panel(model, 2, pygame.Rect(544, 290, 380, 260), COLOR_PLAYER_2, "Flèches")
+        self._draw_player_panel(model, 1, pygame.Rect(100, 290, 380, 260),
+                                COLOR_PLAYER_1, "Z Q S D")
+        self._draw_player_panel(model, 2, pygame.Rect(544, 290, 380, 260),
+                                COLOR_PLAYER_2, "Flèches")
 
         self._draw_button(MENU_BUTTONS["start"], "LANCER LA COURSE (Entrée)", COLOR_ACCENT)
         self._draw_button(MENU_BUTTONS["quit"], "QUITTER", COLOR_TEXT)
 
     def _draw_player_panel(self, model: GameModel, player_id: int, panel: pygame.Rect,
                            color: tuple[int, int, int], keys: str) -> None:
-        """Dessine le panneau d'un joueur : titre, champ pour taper son nom et touches."""
+        """Dessine le panneau d'un joueur : titre, champ du nom et choix de la voiture."""
         pygame.draw.rect(self.screen, COLOR_PANEL, panel, border_radius=15)
         pygame.draw.rect(self.screen, color, panel, 3, border_radius=15)
 
@@ -103,18 +109,17 @@ class GameView:
         else:
             self._draw_button(field, "Cliquer pour écrire un nom", COLOR_TEXT_DIM)
 
-        car_model = model.get_car_model(player_id) # voiture choisie par le joueur
-
-        self._draw_button(MENU_BUTTONS[f"car_{player_id}_prev"], "<", COLOR_ACCENT)# affichage des fleches
+        # Choix de la voiture
+        car_model = model.get_car_model(player_id)
+        self._draw_button(MENU_BUTTONS[f"car_{player_id}_prev"], "<", COLOR_ACCENT)
         self._draw_button(MENU_BUTTONS[f"car_{player_id}_next"], ">", COLOR_ACCENT)
 
-        car_name = self.hud_font.render(car_model["name"], True, COLOR_TEXT) # affichage du nom de la voiture
-        self.screen.blit(car_name, car_name.get_rect(center=(panel.centerx, 490))) #affiche le nom a l'ecran
-        car_img = make_car_sprite(car_model)  # image de la voiture choisie
-        car_img = pygame.transform.scale(car_img, (45, 70))  # agrandit pour le menu
-
-        car_rect = car_img.get_rect(center=(panel.centerx, 565))  # position de l'image
-        self.screen.blit(car_img, car_rect)  # affiche la voiture
+        car_name = self.hud_font.render(car_model["name"], True, COLOR_TEXT)
+        self.screen.blit(car_name, car_name.get_rect(center=(panel.centerx, 490)))
+        car_img = make_car_sprite(car_model)
+        car_img = pygame.transform.scale(car_img, (45, 70))  # plus grande que sur la piste
+        car_rect = car_img.get_rect(center=(panel.centerx, 565))
+        self.screen.blit(car_img, car_rect)
 
     def _draw_button(self, rect: pygame.Rect, label: str, text_color: tuple[int, int, int],
                      border: tuple[int, int, int] = COLOR_PANEL_BORDER) -> None:
@@ -132,7 +137,7 @@ class GameView:
         return None
 
     def _draw_circuit_preview(self, model: GameModel, cx: int, top: int) -> None:
-        """Dessine en petit le circuit choisi (terrains et blocs), centré en cx."""
+        """Dessine en petit le circuit choisi (terrains et blocs), centré sur cx."""
         data = CIRCUITS[model.circuit_index]
         width = len(data["terrain"][0]) * PREVIEW_TILE
         height = len(data["terrain"]) * PREVIEW_TILE
@@ -151,7 +156,7 @@ class GameView:
                          (left - 2, top - 2, width + 4, height + 4), 2, border_radius=4)
 
     def _get_preview_image(self, filename: str) -> pygame.Surface:
-        """Renvoie une version réduite d'une image de case, pour l'aperçu du menu."""
+        """Renvoie une image de case réduite pour l'aperçu, chargée une seule fois."""
         if filename not in self.preview_images:
             self.preview_images[filename] = pygame.transform.smoothscale(
                 self._get_image(filename), (PREVIEW_TILE, PREVIEW_TILE)
@@ -159,6 +164,7 @@ class GameView:
         return self.preview_images[filename]
 
     def _draw_racing(self, model: GameModel) -> None:
+        """Dessine le circuit, les blocs, les voitures, le HUD et l'éventuel écran de victoire."""
         if model.circuit is None:
             return
 
@@ -179,7 +185,7 @@ class GameView:
             self._draw_winner(model)
 
     def _get_image(self, filename: str) -> pygame.Surface:
-        """Charge et met en cache une image PNG depuis le dossier assets/."""
+        """Renvoie une image de assets/ à la taille d'une case, chargée une seule fois."""
         if filename not in self.images:
             path = os.path.join(ASSETS_DIR, filename)
             img = pygame.image.load(path).convert_alpha()
@@ -189,11 +195,11 @@ class GameView:
         return self.images[filename]
 
     def _draw_block(self, block, x: int, y: int) -> None:
-        """Dessine l'image associée au bloc sur sa case."""
+        """Dessine l'image du bloc sur sa case."""
         self.screen.blit(self._get_image(block.image_name), (x, y))
 
     def _draw_hud(self, model: GameModel) -> None:
-        """Affiche les tours, les checkpoints validés et l'état de dérapage des joueurs."""
+        """Dessine pour chaque joueur son tour, ses checkpoints et l'indicateur DRIFT."""
         if model.circuit is None:
             return
 
@@ -222,7 +228,7 @@ class GameView:
                 self.screen.blit(drift_surf, drift_surf.get_rect(center=badge.center))
 
     def _draw_winner(self, model: GameModel) -> None:
-        """Affiche l'écran de fin de course avec le joueur gagnant."""
+        """Dessine l'écran de fin de course avec le nom du gagnant."""
         winner = model.winner
         if winner is None:
             return
@@ -245,5 +251,3 @@ class GameView:
             "Entrée : Rejouer   |   Échap : Menu", True, COLOR_TEXT
         )
         self.screen.blit(sub_surf, sub_surf.get_rect(center=(cx, cy + 32)))
-            
-        

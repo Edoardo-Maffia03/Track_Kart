@@ -11,10 +11,11 @@ from model.grass_tile import GrassTile
 from model.ice_tile import IceTile
 from model.dirt_tile import DirtTile
 from model.void_tile import VoidTile
-from model.car_models import CAR_MODELS #to access my list of cars
+from model.car_models import CAR_MODELS
 
 
 class GameModel:
+    """État complet du jeu : menu, circuit, voitures et résultat de la course."""
 
     def __init__(self):
         self.state: str = GameState.MENU
@@ -24,8 +25,8 @@ class GameModel:
         self.circuit_index: int = 0  # circuit choisi dans CIRCUITS
         self.player1_name: str = ""
         self.player2_name: str = ""
-        self.input: int = 0  # nom en cours de saisie dans le menu : 0 aucun, 1 ou 2 joueur
-        self.car_choices = [0, 1]  # the chosen car by each pllayer (0 and 1: les indices of 2 cars)
+        self.input: int = 0  # nom en cours de saisie : 0 aucun, 1 ou 2 = numéro du joueur
+        self.car_choices = [0, 1]  # indice dans CAR_MODELS de la voiture de chaque joueur
 
     def load_circuit(self) -> None:
         """Construit le circuit choisi (terrains puis blocs) et place les voitures."""
@@ -55,27 +56,28 @@ class GameModel:
         """Passe au circuit suivant (step=1) ou précédent (step=-1) dans le menu."""
         self.circuit_index = (self.circuit_index + step) % len(CIRCUITS)
 
-    def change_car(self, player_id: int, step: int) -> None:  #permet aux joueurs de passer d'une voiture à une autre ds le menu
-        index = player_id - 1  # joueur 1 = index 0, joueur 2 = index 1
+    def change_car(self, player_id: int, step: int) -> None:
+        """Passe à la voiture suivante (step=1) ou précédente (step=-1) pour ce joueur."""
+        index = player_id - 1
         self.car_choices[index] = (self.car_choices[index] + step) % len(CAR_MODELS)
 
-    def get_car_model(self, player_id: int) -> dict: #récup les caracteristiques de la voiture choisie par le joueur
-        #player id is player nb 1 or 2
-        index = self.car_choices[player_id - 1]  # the car that the player chose
-        return CAR_MODELS[index]  # retourne le modele choisi 
+    def get_car_model(self, player_id: int) -> dict:
+        """Renvoie le modèle de voiture choisi par le joueur."""
+        index = self.car_choices[player_id - 1]
+        return CAR_MODELS[index]
 
     def get_circuit_name(self) -> str:
         """Renvoie le nom du circuit choisi."""
         return CIRCUITS[self.circuit_index]["name"]
 
     def get_player_name(self, player_id: int) -> str:
-        """Renvoie le nom tapé dans le menu, ou « Joueur N » si le joueur n'a rien écrit."""
+        """Renvoie le nom tapé dans le menu, ou "Joueur N" s'il est vide."""
         name = self.player1_name if player_id == 1 else self.player2_name
         return name if name else f"Joueur {player_id}"
 
     def place_blocks(self, grid: list[list], block_map: list[str]) -> None:
         """Pose sur la grille les blocs décrits par une carte de lettres."""
-        # Il faut connaître le nombre de checkpoints avant de créer la ligne d'arrivée
+        # La ligne d'arrivée a besoin du nombre de checkpoints : on le compte d'abord
         checkpoint_letters = {letter for line in block_map for letter in line if letter.islower()}
         checkpoint_count = len(checkpoint_letters)
 
@@ -101,12 +103,13 @@ class GameModel:
             start = self.circuit.get_start_block(player_id)
             if start is None:
                 continue
-            car = Car(start.col, start.row, player_id=player_id, color=color, 
-                      car_model=self.get_car_model(player_id) ) # recupere la voiture choisie)
+            car = Car(start.col, start.row, player_id=player_id, color=color,
+                      car_model=self.get_car_model(player_id))
             car.current_tile = self.circuit.get_tile(start.col, start.row)
             self.cars.append(car)
 
     def update(self) -> None:
+        """Avance la course d'une image et désigne le vainqueur."""
         if self.state != GameState.RACING or self.circuit is None:
             return
         for car in self.cars:
@@ -116,7 +119,7 @@ class GameModel:
                 self.winner = car
 
     def check_tile(self, car: Car) -> None:
-        """Gère le vide (case de vide ou sortie de carte) et active les blocs à l'entrée."""
+        """Fait réapparaître la voiture tombée dans le vide, sinon active le bloc de sa case."""
         tile = self.circuit.get_tile_at_pixel(car.x, car.y)
         if tile is None or isinstance(tile, VoidTile):
             car.respawn()

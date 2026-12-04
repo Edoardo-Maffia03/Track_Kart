@@ -1,6 +1,7 @@
 import pygame
 
 
+# Touches de chaque joueur et action associée
 MAPPING_P1 = {
     pygame.K_z: "accelerate",
     pygame.K_w: "accelerate",
@@ -19,11 +20,13 @@ MAPPING_P2 = {
 
 
 class InputHandler:
+    """Lit le clavier et le traduit en actions pour chaque joueur."""
 
     def __init__(self):
         self.mappings = {1: MAPPING_P1, 2: MAPPING_P2}
 
     def get_inputs(self, player_id: int = 1) -> dict[str, bool]:
+        """Renvoie, pour chaque action du joueur, si sa touche est enfoncée."""
         keys = pygame.key.get_pressed()
         mapping = self.mappings.get(player_id, MAPPING_P1)
         p = {action: False for action in mapping.values()}

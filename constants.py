@@ -10,6 +10,7 @@ TILE_SIZE = 64
 GRID_COLS = 16
 GRID_ROWS = 12
 
+# Voiture
 CAR_ACCELERATION = 0.05
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
@@ -17,18 +18,18 @@ CAR_HEIGHT = 50
 CAR_BRAKE_DECELERATION = 0.12
 CAR_REVERSE_ACCELERATION = 0.04
 CAR_MAX_REVERSE_SPEED = 2.5
-CAR_TURN_SPEED = 3.0 
+CAR_TURN_SPEED = 3.0
 
-# Frottements de l'air et paramètres de dérapage (route)
+# Frottements et dérapage (valeurs par défaut, hors terrain)
 AIR_FRICTION = 0.0018
 ROLLING_FRICTION = 0.004
-CAR_STOP_SPEED = 0.003
-DEFAULT_DRIFT_THRESHOLD = 32.0  # seuil de dérapage
-DEFAULT_GRIP_ALIGN = 0.25       # réalignement rapide hors dérapage
-DEFAULT_DRIFT_ALIGN = 0.06      # réalignement lent en dérapage (glisse visible)
-DEFAULT_DRIFT_FRICTION = 0.025  # frottement supplémentaire en dérapage
+CAR_STOP_SPEED = 0.003           # en dessous, la voiture s'arrête
+DEFAULT_DRIFT_THRESHOLD = 32.0   # seuil de déclenchement du dérapage
+DEFAULT_GRIP_ALIGN = 0.25        # réalignement rapide hors dérapage
+DEFAULT_DRIFT_ALIGN = 0.06       # réalignement lent en dérapage
+DEFAULT_DRIFT_FRICTION = 0.025   # frottement en plus pendant le dérapage
 
-# Paramètres physiques propres à chaque terrain
+# Physique de chaque terrain : traction, seuil, frottement et réalignement en dérapage
 ROAD_TRACTION = 1.0
 ROAD_DRIFT_THRESHOLD = 32.0
 ROAD_DRIFT_FRICTION = 0.030
@@ -53,18 +54,21 @@ ICE_DRIFT_ALIGN = 0.018
 BOOST_SPEED = 3.0  # vitesse ajoutée par un boost
 DEFAULT_LAPS = 3   # nombre de tours pour gagner
 
-MAX_NAME_LENGTH = 12  # nombre max de lettres dans le nom d'un joueur
+# Menu
+MAX_NAME_LENGTH = 12  # nombre maximal de caractères d'un nom
 
 
 class GameState:
+    """États possibles du jeu."""
+
     MENU = "menu"
     RACING = "racing"
 
 
-# --- Couleurs UI ---
+# Couleurs de l'interface
 COLOR_BG = (15, 15, 25)
 COLOR_TEXT = (240, 240, 240)
-COLOR_TEXT_DIM = (140, 140, 165)  # texte secondaire (aides du menu)
+COLOR_TEXT_DIM = (140, 140, 165)  # texte secondaire
 COLOR_ACCENT = (255, 200, 0)
 COLOR_PANEL = (30, 30, 50)
 COLOR_PANEL_BORDER = (60, 60, 100)
