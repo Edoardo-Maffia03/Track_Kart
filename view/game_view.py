@@ -54,6 +54,7 @@ class GameView:
         self.title_font = pygame.font.SysFont("Arial", 30, bold=True)
         self.images: dict[str, pygame.Surface] = {}  # images déjà chargées
         self.preview_images: dict[str, pygame.Surface] = {}
+        self.countdown_font = pygame.font.SysFont("Arial", 130, bold=True)
 
     def draw(self, model: GameModel) -> None:
         """Dessine l'écran correspondant à l'état du jeu."""
@@ -181,8 +182,13 @@ class GameView:
             self.screen.blit(surf, rect)
 
         self._draw_hud(model)
+        countdown_text = model.get_countdown_text()
+        if countdown_text is not None: 
+            self._draw_countdown(countdown_text)
         if model.winner is not None:
             self._draw_winner(model)
+
+        
 
     def _get_image(self, filename: str) -> pygame.Surface:
         """Renvoie une image de assets/ à la taille d'une case, chargée une seule fois."""
@@ -251,3 +257,15 @@ class GameView:
             "Entrée : Rejouer   |   Échap : Menu", True, COLOR_TEXT
         )
         self.screen.blit(sub_surf, sub_surf.get_rect(center=(cx, cy + 32)))
+
+
+
+    def _draw_countdown(self, text: str) -> None: 
+        """Affiche 3, 2, 1 ou GO en gros au milieu."""
+        cx, cy = WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2 
+        color = (70, 210, 90) if text == "GO !" else COLOR_ACCENT
+        # ombre noire decalee pour que ca se lise sur n'importe quel terrain 
+        shadow = self.countdown_font.render(text, True, (0, 0, 0))
+        self.screen.blit(shadow, shadow.get_rect(center=(cx + 5, cy + 5))) 
+        surf = self.countdown_font.render(text, True, color) 
+        self.screen.blit(surf, surf.get_rect(center=(cx, cy)))

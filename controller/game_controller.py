@@ -122,10 +122,10 @@ class GameController:
         """Applique les commandes des joueurs puis fait avancer la course."""
         if self.model.state != GameState.RACING or self.model.winner is not None:
             return
-
-        for car in self.model.cars:
-            player_input = self.input_handler.get_inputs(car.player_id)
-            self.apply_input(car, player_input)
+        if not self.model.is_countdown():
+            for car in self.model.cars:
+                player_input = self.input_handler.get_inputs(car.player_id)
+                self.apply_input(car, player_input)
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
